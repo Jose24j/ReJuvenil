@@ -79,10 +79,8 @@
     height: 100%;
     width: 50%;
     background: #ffffff;
-    /* flat + overflow hidden: el zoom queda recortado dentro de la propia página */
     transform-style: flat;
     overflow: hidden;
-    /* hidden: la cara trasera nunca se ve a través de otra página */
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     box-shadow: 0 0 10px rgba(0,0,0,0.3);
@@ -90,7 +88,6 @@
     will-change: transform;
   }
 
-  /* Sombra dinámica durante el giro */
   .page::after {
     content: '';
     position: absolute;
@@ -375,19 +372,21 @@ const sheets = [
   { front: { type: 'image', src: 'imgr/RJ13.png' }, back: { type: 'image', src: 'imgr/RJ14.png' } },
   { front: { type: 'image', src: 'imgr/RJ15.png' }, back: { type: 'image', src: 'imgr/RJ16.png' } },
   {
-    front: { type: 'image', src: 'imgr/RJ17.png' },
-    back: { type: 'interactive', html: `
+    /* ✅ CAMBIO 1: Detective Familia pasa de la cara 18 a la cara 17 */
+    front: { type: 'interactive', html: `
       <div class="game-container detective-familia">
         <div class="df-title">EL DETECTIVE <span>de la familia</span></div>
         <div class="df-card" id="df-card"></div>
         <div class="df-options" id="df-options"></div>
         <button class="df-btn" id="btnNextCase">Siguiente Caso →</button>
       </div>
-    ` }
+    ` },
+    back: { type: 'image', src: 'imgr/RJ18.png' }
   },
-  { front: { type: 'image', src: 'imgr/RJ19.png' }, back: { type: 'image', src: 'imgr/RJ20.png' } },
   {
-    front: { type: 'interactive', html: `
+    /* ✅ CAMBIO 2: Desbloquea tu futuro pasa de la cara 21 a la cara 20 */
+    front: { type: 'image', src: 'imgr/RJ19.png' },
+    back: { type: 'interactive', html: `
       <div class="dj-root">
         <div class="dj-wrap">
           <div id="juego-desbloquea">
@@ -408,9 +407,9 @@ const sheets = [
         </div>
         <div class="modal-overlay" id="dj-modal"><div class="modal-content"><h3 id="dj-modal-title"></h3><p id="dj-modal-text"></p><button onclick="document.getElementById('dj-modal').classList.remove('show')">Cerrar</button></div></div>
       </div>
-    ` },
-    back: { type: 'image', src: 'imgr/RJ22.png' }
-  }
+    ` }
+  },
+  { front: { type: 'image', src: 'imgr/RJ21.png' }, back: { type: 'image', src: 'imgr/RJ22.png' } }
 ];
 
 /* ============================================================
@@ -458,9 +457,6 @@ sheets.forEach((sheet, i) => {
 
 /* ============================================================
    LÓGICA DE ZOOM Y PAN (ARRASTRE INTERNO)
-   El zoom se aplica solo al contenido de esa página (recortado
-   por la propia hoja). Al llegar al mínimo vuelve a su posición
-   original con una animación suave.
    ============================================================ */
 const pageStates = {}; 
 const MIN_SCALE = 1;
@@ -474,7 +470,6 @@ function zoomPage(id, amount) {
   if (s.scale > MAX_SCALE) s.scale = MAX_SCALE;
 
   if (s.scale <= MIN_SCALE) {
-    // Tope mínimo: se acomoda automáticamente a su estado original
     s.scale = MIN_SCALE;
     s.x = 0;
     s.y = 0;
@@ -579,16 +574,14 @@ function updateBook() {
     page.classList.toggle('flipped', isPassed);
     page.classList.toggle('flipping', isFlipping);
 
-    // Apilado correcto: la hoja que gira siempre queda por encima de todo
     if (isFlipping) {
       page.style.zIndex = 1000;
     } else if (isRight) {
-      page.style.zIndex = totalSheets - sheetIndex + 10;   // la hoja actual arriba del montón derecho
+      page.style.zIndex = totalSheets - sheetIndex + 10;
     } else {
-      page.style.zIndex = isPassed ? sheetIndex + 10 : 0;  // la última hoja pasada arriba del montón izquierdo
+      page.style.zIndex = isPassed ? sheetIndex + 10 : 0;
     }
 
-    // Solo la página visible recibe clics
     const visible = isRight ? sheetIndex === currentSheet : sheetIndex === currentSheet - 1;
     page.style.pointerEvents = (visible || isFlipping) ? 'auto' : 'none';
   });
@@ -619,7 +612,6 @@ function prevPage() {
   if (currentSheet > 0 && !isAnimating) flipTo(currentSheet - 1, currentSheet - 1);
 }
 
-// Soporte para teclado
 document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') nextPage();
   if (e.key === 'ArrowLeft') prevPage();
@@ -766,7 +758,6 @@ function renderCase(caseNum) {
   btnNext.textContent = caseNum === 3 ? '🔄 Reiniciar Casos' : 'Siguiente Caso →';
 }
 
-// Busca la imagen del caso probando varias extensiones (Windows suele ocultarlas)
 function loadCaseImage(slot, base, alt) {
   const exts = ['png', 'jpg', 'jpeg', 'webp', 'PNG', 'JPG', 'JPEG', 'jfif', 'gif'];
   const placeholder = '<div class="df-img-placeholder">ESPACIO PARA IMAGEN</div>';
