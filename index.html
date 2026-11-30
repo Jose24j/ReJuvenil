@@ -372,7 +372,7 @@ const sheets = [
   { front: { type: 'image', src: 'imgr/RJ13.png' }, back: { type: 'image', src: 'imgr/RJ14.png' } },
   { front: { type: 'image', src: 'imgr/RJ15.png' }, back: { type: 'image', src: 'imgr/RJ16.png' } },
   {
-    /* ✅ CAMBIO 1: Detective Familia pasa de la cara 18 a la cara 17 */
+    /* ✅ CAMBIO 1: Detective Familia en la cara 17 */
     front: { type: 'interactive', html: `
       <div class="game-container detective-familia">
         <div class="df-title">EL DETECTIVE <span>de la familia</span></div>
@@ -384,9 +384,8 @@ const sheets = [
     back: { type: 'image', src: 'imgr/RJ18.png' }
   },
   {
-    /* ✅ CAMBIO 2: Desbloquea tu futuro pasa de la cara 21 a la cara 20 */
-    front: { type: 'image', src: 'imgr/RJ19.png' },
-    back: { type: 'interactive', html: `
+    /* ✅ CAMBIO 2: Desbloquea tu futuro en la cara 19 (front hoja 9) */
+    front: { type: 'interactive', html: `
       <div class="dj-root">
         <div class="dj-wrap">
           <div id="juego-desbloquea">
@@ -407,7 +406,8 @@ const sheets = [
         </div>
         <div class="modal-overlay" id="dj-modal"><div class="modal-content"><h3 id="dj-modal-title"></h3><p id="dj-modal-text"></p><button onclick="document.getElementById('dj-modal').classList.remove('show')">Cerrar</button></div></div>
       </div>
-    ` }
+    ` },
+    back: { type: 'image', src: 'imgr/RJ19.png' }
   },
   { front: { type: 'image', src: 'imgr/RJ21.png' }, back: { type: 'image', src: 'imgr/RJ22.png' } }
 ];
